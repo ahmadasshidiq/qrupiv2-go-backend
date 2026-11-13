@@ -20,6 +20,7 @@ type QuizQuestion struct {
 	CorrectAnswer string       `json:"correct_answer" binding:"required"`
 	Type          string       `json:"type" binding:"required,oneof=multiple_choice essay true_false fill_blank"`
 	Points        int          `json:"points" binding:"required,gte=1"`
+	ImageURL      string       `json:"image_url" binding:"omitempty,url"`
 }
 
 type CreateDTO struct {

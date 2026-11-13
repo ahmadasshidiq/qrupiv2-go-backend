@@ -30,6 +30,7 @@ type QuizQuestion struct {
 	CorrectAnswer string       `json:"correct_answer"`
 	Type          string       `json:"type"`
 	Points        int          `json:"points"`
+	ImageURL      string       `json:"image_url,omitempty"`
 }
 
 type QuizQuestions []QuizQuestion

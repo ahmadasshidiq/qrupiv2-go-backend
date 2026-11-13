@@ -229,6 +229,7 @@ func (s *QuizService) create(dto CreateDTO) (*models.Quiz, error) {
 			CorrectAnswer: q.CorrectAnswer,
 			Type:          q.Type,
 			Points:        q.Points,
+			ImageURL:      q.ImageURL,
 		}
 	}
 
