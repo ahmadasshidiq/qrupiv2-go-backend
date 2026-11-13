@@ -8,6 +8,7 @@ import (
 
 	kafkalib "clasenna-go-backend/libs/kafka"
 	"clasenna-go-backend/src/export"
+	quizimports "clasenna-go-backend/src/quiz-imports"
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
@@ -24,6 +25,7 @@ type StudentReadModel struct {
 func RegisterAllModules(router *gin.RouterGroup, db *gorm.DB) {
 	export.RegisterExportModule(router, db)
 	RegisterImportAPI(router, db)
+	quizimports.RegisterQuizImportModule(router, db)
 	reports := router.Group("/reports")
 	reports.GET("/students", func(c *gin.Context) {
 		var rows []StudentReadModel

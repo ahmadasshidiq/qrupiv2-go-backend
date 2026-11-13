@@ -25,6 +25,9 @@ func main() {
 		logger.Error("database startup failed", "error", err)
 		return
 	}
+	if err := stores.InitMinio(); err != nil {
+		logger.Warn("MinIO unavailable, quiz import figures will not be uploaded", "error", err)
+	}
 	store := kafkalib.GormIdempotencyStore{DB: db}
 	if db.Migrator().HasColumn(&StudentReadModel{}, "tenant_id") && !db.Migrator().HasColumn(&StudentReadModel{}, "institution_id") {
 		if err := db.Migrator().RenameColumn(&StudentReadModel{}, "tenant_id", "institution_id"); err != nil {

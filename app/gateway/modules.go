@@ -26,6 +26,8 @@ func RegisterAllModules(router *gin.Engine, logger *slog.Logger) {
 			target = helpers.ConfigString("DASHBOARD_SERVICE_URL", "http://localhost:3008")
 		case strings.HasPrefix(path, "/auth/"):
 			target = helpers.ConfigString("AUTH_SERVICE_URL", "http://localhost:3001")
+		case path == "/quizzes/import-questions":
+			target = helpers.ConfigString("REPORTING_SERVICE_URL", "http://localhost:3005")
 		case isLearningRoute(path):
 			target = helpers.ConfigString("LEARNING_SERVICE_URL", "http://localhost:3003")
 		case isActivityRoute(path):
