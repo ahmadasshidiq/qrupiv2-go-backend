@@ -1,6 +1,7 @@
 package users
 
 import (
+	"clasenna-go-backend/libs/billing"
 	"clasenna-go-backend/libs/cryptography"
 	"clasenna-go-backend/libs/helpers"
 	"clasenna-go-backend/libs/models"
@@ -143,6 +144,11 @@ func (s *UserService) create(ctx *gin.Context, dto CreateDTO) (*models.User, err
 		}
 	}
 	if userType == "student" {
+		if dto.InstitutionID != "" {
+			if err := billing.EnsureStudentQuota(s.DB, dto.InstitutionID, 1); err != nil {
+				return nil, err
+			}
+		}
 		if dto.Pin == "" {
 			return nil, errors.New("pin is required for student")
 		}

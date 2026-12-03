@@ -102,6 +102,9 @@ func isPublicRoute(method, path string) bool {
 	if method == http.MethodGet && (path == "/legal-documents" || strings.HasPrefix(path, "/legal-documents/")) {
 		return true
 	}
+	if isPublicBillingRoute(method, path) {
+		return true
+	}
 	return method == http.MethodGet && (path == "/roles/master-permissions" || path == "/users/template-excel")
 }
 
@@ -139,4 +142,18 @@ func extractToken(header string) (string, bool) {
 	default:
 		return "", false
 	}
+}
+
+// isPublicBillingRoute lists the company-profile checkout endpoints and the
+// JaxPay webhook. They authenticate with a checkout token or an HMAC signature.
+func isPublicBillingRoute(method, path string) bool {
+	switch {
+	case method == http.MethodGet && (path == "/billing/plans" || path == "/billing/payment-methods"):
+		return true
+	case method == http.MethodPost && (path == "/billing/checkout" || path == "/billing/webhooks/jaxpay"):
+		return true
+	case strings.HasPrefix(path, "/billing/checkout/"):
+		return method == http.MethodGet || (method == http.MethodPost && strings.HasSuffix(path, "/pay"))
+	}
+	return false
 }

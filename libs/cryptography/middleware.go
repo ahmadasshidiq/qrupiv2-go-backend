@@ -1,9 +1,11 @@
 package cryptography
 
 import (
+	"clasenna-go-backend/libs/billing"
 	"clasenna-go-backend/libs/helpers"
 	"clasenna-go-backend/libs/models"
 	"encoding/json"
+	"errors"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -68,6 +70,16 @@ func (m *AccessMiddleware) Handler(modelName string, action string) gin.HandlerF
 			ctx.JSON(http.StatusForbidden, res)
 			ctx.Abort()
 			return
+		}
+
+		if institutionID := ctx.GetString("institution_id"); institutionID != "" && !billing.IsReadAction(action) && !billing.IsBillingModel(modelName) {
+			state, err := billing.AccessState(m.DB, institutionID)
+			if err == nil && state.Restricted {
+				res := helpers.FormatResponse(ctx.Request.Method, "subscription", http.StatusPaymentRequired, nil, nil, errors.New(state.Reason))
+				ctx.JSON(http.StatusPaymentRequired, res)
+				ctx.Abort()
+				return
+			}
 		}
 
 		ctx.Next()

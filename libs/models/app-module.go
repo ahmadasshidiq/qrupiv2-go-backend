@@ -5,4 +5,8 @@ var Models = []interface{}{
 	&Role{},
 	&User{},
 	&LegalDocument{},
+	&SubscriptionPlan{},
+	&Subscription{},
+	&Invoice{},
+	&InvoicePayment{},
 }

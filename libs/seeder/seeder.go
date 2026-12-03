@@ -88,6 +88,28 @@ var MasterPermissions = []models.PermissionItem{
 	{Model: "legal-documents", Action: "update"},
 	{Model: "legal-documents", Action: "delete"},
 
+	{Model: "subscription-plans", Action: "get-all"},
+	{Model: "subscription-plans", Action: "get-by-id"},
+	{Model: "subscription-plans", Action: "create"},
+	{Model: "subscription-plans", Action: "update"},
+	{Model: "subscription-plans", Action: "archive"},
+	{Model: "subscription-plans", Action: "delete"},
+
+	{Model: "subscriptions", Action: "get-all"},
+	{Model: "subscriptions", Action: "get-by-id"},
+
+	{Model: "invoices", Action: "get-all"},
+	{Model: "invoices", Action: "get-by-id"},
+	{Model: "invoices", Action: "create"},
+	{Model: "invoices", Action: "renew"},
+	{Model: "invoices", Action: "add-on"},
+	{Model: "invoices", Action: "pay"},
+	{Model: "invoices", Action: "record-payment"},
+	{Model: "invoices", Action: "cancel"},
+
+	{Model: "invoice-payments", Action: "get-all"},
+	{Model: "invoice-payments", Action: "get-by-id"},
+
 	{Model: "quizzes", Action: "get-all"},
 	{Model: "quizzes", Action: "get-by-id"},
 	{Model: "quizzes", Action: "create"},
