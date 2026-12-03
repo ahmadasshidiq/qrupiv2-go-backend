@@ -150,7 +150,7 @@ func (s *Service) pay(ctx context.Context, id, token string, d PayDTO) (*Checkou
 func (s *Service) startPayment(ctx context.Context, inv *models.Invoice, d PayDTO, name, email, phone string) (*models.InvoicePayment, error) {
 	returnURL := ""
 	if d.Method == "direct_debit" {
-		returnURL = fmt.Sprintf("%s?invoice=%s&token=%s", helpers.ConfigString("BILLING_CP_RETURN_URL", "http://localhost:3000/checkout/status"), inv.ID, inv.CheckoutToken)
+		returnURL = fmt.Sprintf("%s?invoice=%s&token=%s", helpers.ConfigString("BILLING_CP_RETURN_URL", "http://localhost:3000/checkout/bayar"), inv.ID, inv.CheckoutToken)
 	}
 	var inst models.Institution
 	s.DB.Select("name").First(&inst, "id = ?", inv.InstitutionID)
