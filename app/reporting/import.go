@@ -1,6 +1,7 @@
 package main
 
 import (
+	"clasenna-go-backend/libs/billing"
 	"context"
 	"crypto/rand"
 	"encoding/hex"
@@ -263,6 +264,11 @@ func (s *ImportService) importRow(r []string, scopedInstitution string) error {
 	pinHash := ""
 	barcode := ""
 	if userType == "student" {
+		if inst != nil {
+			if err := billing.EnsureStudentQuota(s.DB, inst.String(), 1); err != nil {
+				return err
+			}
+		}
 		h, e := bcrypt.GenerateFromPassword([]byte(pin), bcrypt.DefaultCost)
 		if e != nil {
 			return e

@@ -64,6 +64,7 @@ func main() {
 		return sqlDB.PingContext(ctx)
 	})
 	RegisterAllModules(r.Group("/api/v1"), db, producer, eventsTopic)
+	go runBillingMaintenance(ctx, db, logger)
 	if err := httpserver.Run(ctx, ":"+helpers.ConfigString("CORE_PORT", "3002"), r, logger); err != nil {
 		logger.Error("server stopped", "error", err)
 	}
