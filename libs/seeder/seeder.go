@@ -88,6 +88,19 @@ var MasterPermissions = []models.PermissionItem{
 	{Model: "legal-documents", Action: "update"},
 	{Model: "legal-documents", Action: "delete"},
 
+	{Model: "sos-alerts", Action: "create"},
+	{Model: "sos-alerts", Action: "get-all"},
+	{Model: "sos-alerts", Action: "respond"},
+	{Model: "sos-alerts", Action: "resolve"},
+
+	{Model: "bullying-reports", Action: "create"},
+	{Model: "bullying-reports", Action: "get-all"},
+	{Model: "bullying-reports", Action: "get-by-id"},
+	{Model: "bullying-reports", Action: "invite"},
+	{Model: "bullying-reports", Action: "assess"},
+	{Model: "bullying-reports", Action: "update-status"},
+	{Model: "bullying-reports", Action: "export-pdf"},
+
 	{Model: "subscription-plans", Action: "get-all"},
 	{Model: "subscription-plans", Action: "get-by-id"},
 	{Model: "subscription-plans", Action: "create"},

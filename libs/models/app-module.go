@@ -9,4 +9,6 @@ var Models = []interface{}{
 	&Subscription{},
 	&Invoice{},
 	&InvoicePayment{},
+	&SosAlert{},
+	&BullyingReport{},
 }

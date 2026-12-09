@@ -2,6 +2,7 @@ package helpers
 
 import (
 	"net/http"
+	"net/url"
 	"os"
 	"strconv"
 	"strings"
@@ -20,7 +21,7 @@ func CSRFCookieName(r *http.Request) string {
 }
 
 func cookieNameForOrigin(r *http.Request, key, fallback string) string {
-	origin := strings.ToLower(r.Header.Get("Origin"))
+	origin := requestOrigin(r)
 	switch {
 	case configuredOriginMatches(origin, "AUTH_COOKIE_ORIGIN_PORTAL"):
 		return ConfigString(key+"_PORTAL", ConfigString(key, fallback))
@@ -33,9 +34,30 @@ func cookieNameForOrigin(r *http.Request, key, fallback string) string {
 	}
 }
 
+// requestOrigin falls back to the Referer origin because browsers omit Origin
+// on same-origin GET requests (e.g. through a dev proxy).
+func requestOrigin(r *http.Request) string {
+	if origin := r.Header.Get("Origin"); origin != "" {
+		return strings.TrimRight(strings.ToLower(origin), "/")
+	}
+	referer, err := url.Parse(r.Header.Get("Referer"))
+	if err != nil || referer.Scheme == "" || referer.Host == "" {
+		return ""
+	}
+	return strings.ToLower(referer.Scheme + "://" + referer.Host)
+}
+
+// configuredOriginMatches accepts a comma-separated list of origins.
 func configuredOriginMatches(origin, key string) bool {
-	configured := strings.TrimRight(strings.ToLower(os.Getenv(key)), "/")
-	return configured != "" && strings.TrimRight(origin, "/") == configured
+	if origin == "" {
+		return false
+	}
+	for _, configured := range strings.Split(os.Getenv(key), ",") {
+		if strings.TrimRight(strings.ToLower(strings.TrimSpace(configured)), "/") == origin {
+			return true
+		}
+	}
+	return false
 }
 
 func ConfigString(key, fallback string) string {

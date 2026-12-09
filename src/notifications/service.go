@@ -6,6 +6,8 @@ import (
 	notif "clasenna-go-backend/libs/notifications"
 	"context"
 	"encoding/json"
+
+	"firebase.google.com/go/v4/messaging"
 	"github.com/google/uuid"
 	"gorm.io/datatypes"
 	"gorm.io/gorm"
@@ -124,7 +126,8 @@ func (s *Service) Persist(ctx context.Context, eventType, institution string, re
 			var devices []models.NotificationDevice
 			s.DB.WithContext(ctx).Where("user_id = ? AND is_active = ?", userID, true).Find(&devices)
 			for _, d := range devices {
-				_, _ = s.Sender.Send(ctx, d.Token, title, message, deeplink, webURL, mobileRoute, entityID)
+				messageID, err := s.Sender.Send(ctx, d.Token, title, message, deeplink, webURL, mobileRoute, entityID)
+				s.logPush(ctx, d, messageID, err)
 			}
 		}
 	}
@@ -143,4 +146,19 @@ func (s *Service) HandleEvent(ctx context.Context, event kafka.Envelope) error {
 		s.Logger.InfoContext(ctx, "notification event processed", "event_type", event.EventType, "event_id", event.EventID, "recipients", len(payload.RecipientIDs))
 	}
 	return nil
+}
+
+// logPush records each FCM result and deactivates tokens Firebase no longer accepts.
+func (s *Service) logPush(ctx context.Context, device models.NotificationDevice, messageID string, err error) {
+	if s.Logger == nil {
+		return
+	}
+	if err == nil {
+		s.Logger.InfoContext(ctx, "push sent", "user_id", device.UserID, "platform", device.Platform, "message_id", messageID)
+		return
+	}
+	s.Logger.ErrorContext(ctx, "push failed", "user_id", device.UserID, "platform", device.Platform, "error", err.Error())
+	if messaging.IsUnregistered(err) || messaging.IsInvalidArgument(err) {
+		s.DB.WithContext(ctx).Model(&device).Update("is_active", false)
+	}
 }

@@ -68,12 +68,11 @@ func ValidateToken(tokenString string) (*jwt.Token, jwt.MapClaims, error) {
 
 func JWTMiddleware(db *gorm.DB) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		tokenString, _ := c.Cookie(helpers.AuthCookieName(c.Request))
+		// Prefer the bearer token the gateway forwards from the validated cookie,
+		// so services agree on the session even if their cookie config differs.
+		tokenString := strings.TrimSpace(strings.TrimPrefix(strings.TrimPrefix(c.GetHeader("Authorization"), "Bearer "), "bearer "))
 		if tokenString == "" {
-			authHeader := c.GetHeader("Authorization")
-			if authHeader != "" {
-				tokenString = strings.TrimSpace(strings.TrimPrefix(strings.TrimPrefix(authHeader, "Bearer "), "bearer "))
-			}
+			tokenString, _ = c.Cookie(helpers.AuthCookieName(c.Request))
 		}
 		if tokenString == "" {
 			c.JSON(http.StatusUnauthorized, gin.H{"error": "UNAUTHORIZED", "message": "Sesi Anda telah berakhir. Silakan login kembali."})
