@@ -78,3 +78,18 @@ func (c *ExportController) ExportExcel(ctx *gin.Context) {
 
 	ctx.FileAttachment(filePath, dto.Filename)
 }
+
+func (c *ExportController) ExportBullyingReportPDF(ctx *gin.Context) {
+	content, filename, err := c.service.generateBullyingReportPDF(ctx, ctx.Param("id"))
+	switch {
+	case errors.Is(err, errBullyingForbidden):
+		helpers.RespondError(ctx, "export", http.StatusForbidden, err)
+	case errors.Is(err, errBullyingNotFound):
+		helpers.RespondError(ctx, "export", http.StatusNotFound, err)
+	case err != nil:
+		helpers.RespondError(ctx, "export", http.StatusInternalServerError, err)
+	default:
+		ctx.Header("Content-Disposition", `attachment; filename="`+filename+`"`)
+		ctx.Data(http.StatusOK, "application/pdf", content)
+	}
+}

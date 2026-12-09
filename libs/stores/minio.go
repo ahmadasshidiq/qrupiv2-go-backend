@@ -172,10 +172,8 @@ func DeleteMinioFiles(bucketName string, fileURL string) {
 		return
 	}
 
-	publicPrefix := fmt.Sprintf("%s/%s/", strings.TrimSuffix(MinioPublicURL, "/"), bucketName)
-	objectName := strings.TrimPrefix(fileURL, publicPrefix)
-
-	if objectName == "" || objectName == fileURL {
+	objectName := minioObjectName(bucketName, fileURL)
+	if objectName == "" {
 		log.Printf("⚠️ Tidak bisa ekstrak object dari %s", fileURL)
 		return
 	}
@@ -186,4 +184,31 @@ func DeleteMinioFiles(bucketName string, fileURL string) {
 	} else {
 		log.Printf("🗑️ Hapus file: %s", objectName)
 	}
+}
+
+// minioObjectName extracts the object key from a public URL returned by UploadToMinio.
+func minioObjectName(bucketName, fileURL string) string {
+	publicPrefix := fmt.Sprintf("%s/%s/", strings.TrimSuffix(MinioPublicURL, "/"), bucketName)
+	objectName := strings.TrimPrefix(fileURL, publicPrefix)
+	if objectName == fileURL {
+		return ""
+	}
+	return objectName
+}
+
+// DownloadMinioFile reads an object by the public URL returned by UploadToMinio, up to maxBytes.
+func DownloadMinioFile(bucketName, fileURL string, maxBytes int64) ([]byte, error) {
+	if MinioClient == nil {
+		return nil, fmt.Errorf("MinIO belum diinisialisasi")
+	}
+	objectName := minioObjectName(bucketName, fileURL)
+	if objectName == "" {
+		return nil, fmt.Errorf("URL bukan object MinIO: %s", fileURL)
+	}
+	object, err := MinioClient.GetObject(context.Background(), bucketName, objectName, minio.GetObjectOptions{})
+	if err != nil {
+		return nil, err
+	}
+	defer object.Close()
+	return io.ReadAll(io.LimitReader(object, maxBytes))
 }
